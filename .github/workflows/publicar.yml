@@ -1,0 +1,43 @@
+name: Publicar posts agendados
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"     # a cada 15 minutos (o GitHub pode atrasar alguns minutos)
+  workflow_dispatch:           # botão "Run workflow" para rodar na hora
+  push:
+    paths: ["agenda/**", "agendador/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pyyaml
+      - name: Conferir a agenda
+        run: python agendador/publicar.py --validar
+      - name: Publicar o que estiver na hora
+        if: github.event_name != 'push'
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_ID: ${{ secrets.META_IG_ID }}
+          LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+        run: python agendador/publicar.py
+      - name: Guardar o resultado
+        if: always() && github.event_name != 'push'
+        run: |
+          git config user.name "agendador-kora"
+          git config user.email "agendador-kora@users.noreply.github.com"
+          git add -A estado midia
+          git diff --cached --quiet || (git commit -m "Agendador: publicações de $(TZ=America/Sao_Paulo date '+%d/%m %H:%M')" && git pull --rebase -q && git push -q)

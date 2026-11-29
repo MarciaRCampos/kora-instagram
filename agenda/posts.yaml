@@ -1,0 +1,20 @@
+# Agenda de posts da Kora EduTech
+# Cada post tem: id (único), quando (horário de Brasília, "AAAA-MM-DD HH:MM"),
+# redes (instagram, facebook, linkedin), tipo (imagem, carrossel, reel, story),
+# midia (arquivos na pasta midia/) e legenda. Opcionais: legenda_facebook,
+# legenda_linkedin, alt (texto alternativo), capa_ms (quadro da capa do Reel, em ms).
+#
+# Exemplo:
+# - id: 2026-12-01-reel-aurora
+#   quando: "2026-12-01 12:00"
+#   redes: [instagram, facebook]
+#   tipo: reel
+#   midia: [midia/reel_aurora.mp4]
+#   capa_ms: 1500
+#   legenda: |
+#     E se aprender Java fosse um jogo? 🎮
+#     ... link na bio.
+#   legenda_facebook: |
+#     E se aprender Java fosse um jogo? 🎮
+#     ... https://koraedutech.com.br
+[]
